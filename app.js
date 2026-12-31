@@ -1,6 +1,23 @@
 const API_URL = 'https://erp-cross.onrender.com/api/catalogo/';
 const NUMERO_WHATSAPP = '51903232721';
 
+function optimizarUrlImagen(url, ancho = 1000) {
+    if (typeof url !== 'string' || !url.includes('res.cloudinary.com') || !/\/upload\//.test(url)) {
+        return url;
+    }
+
+    const [ruta, sufijo] = url.split(/(?=[?#])/, 2);
+    if (/\.(?:mp4|webm)$/i.test(ruta)) return url;
+    const segmentos = ruta.split('/upload/');
+    const rutaPosterior = segmentos[1] || '';
+    const primerSegmento = rutaPosterior.split('/')[0];
+    const parametrosTransformacion = /(?:^|,)(?:a|ac|af|ar|b|bo|c|d|dpr|dl|dn|du|e|eo|f|fl|g|h|if|ki|l|o|p|pg|q|r|s|so|t|u|vc|w|x|y|z)_[^,/]+/i;
+    const yaOptimizada = parametrosTransformacion.test(primerSegmento);
+
+    if (yaOptimizada) return url;
+    return `${segmentos[0]}/upload/f_auto,q_auto,w_${ancho},c_limit/${rutaPosterior}${sufijo || ''}`;
+}
+
 const UI = {
     elementos: {
         banner: document.getElementById('banner-promos'),
@@ -240,10 +257,11 @@ function mostrarError(contenedor, mensaje, reintentar) {
     contenedor.append(estado);
 }
 
-function crearGaleria(producto, medios, colorInicial, variantes) {
+function crearGaleria(producto, medios, colorInicial, variantes, esDetalle) {
+    const contenedor = crearElemento('div', 'erp-galeria-contenedor', null);
     const galeria = crearElemento('div', 'erp-galeria', null);
     const marco = crearElemento('div', 'erp-galeria-marco', null);
-    const etiqueta = crearElemento('span', 'erp-media-etiqueta', '');
+    const miniaturas = crearElemento('div', 'erp-miniaturas', null);
     const anterior = crearElemento('button', 'erp-media-flecha erp-media-anterior', '<');
     const siguiente = crearElemento('button', 'erp-media-flecha erp-media-siguiente', '>');
     let mediosActivos = [];
@@ -255,15 +273,53 @@ function crearGaleria(producto, medios, colorInicial, variantes) {
     anterior.setAttribute('aria-label', 'Ver imagen anterior');
     siguiente.setAttribute('aria-label', 'Ver imagen siguiente');
 
+    function renderizarMiniaturas() {
+        miniaturas.replaceChildren();
+        if (!esDetalle || mediosActivos.length < 2) {
+            miniaturas.hidden = true;
+            return;
+        }
+
+        miniaturas.hidden = false;
+        mediosActivos.forEach((medio, indice) => {
+            const boton = crearElemento('button', 'erp-miniatura', null);
+            const url = String(medio.url || medio.src);
+            const ruta = url.split(/[?#]/)[0].toLowerCase();
+            const esVideo = /video/i.test(String(medio.tipo || '')) || /\.(mp4|webm)$/.test(ruta);
+            boton.type = 'button';
+            boton.classList.toggle('activa', indice === indiceActual);
+            boton.setAttribute('aria-label', `Seleccionar ${esVideo ? 'video' : 'imagen'} ${indice + 1} de ${mediosActivos.length}`);
+            boton.setAttribute('aria-pressed', String(indice === indiceActual));
+
+            if (esVideo) {
+                boton.append(crearElemento('span', 'erp-miniatura-video', 'Video'));
+            } else {
+                const imagen = crearElemento('img', '', null);
+                imagen.src = optimizarUrlImagen(url, 300);
+                imagen.alt = medio.etiqueta || `Miniatura ${indice + 1} de ${producto.nombre || 'la prenda'}`;
+                imagen.loading = 'lazy';
+                imagen.decoding = 'async';
+                imagen.addEventListener('error', () => imagen.remove(), { once: true });
+                boton.append(imagen);
+            }
+
+            boton.addEventListener('click', () => {
+                indiceActual = indice;
+                renderizarMedio();
+            });
+            miniaturas.append(boton);
+        });
+    }
+
     function renderizarMedio() {
         marco.replaceChildren();
         const medio = mediosActivos[indiceActual];
         if (!medio) {
             marco.classList.add('sin-medio');
-            marco.append(crearElemento('span', 'erp-media-vacio', 'Imagen no disponible para este color'), etiqueta);
-            etiqueta.textContent = '';
+            marco.append(crearElemento('span', 'erp-media-vacio', 'Imagen no disponible para este color'));
             anterior.hidden = true;
             siguiente.hidden = true;
+            renderizarMiniaturas();
             return;
         }
 
@@ -272,26 +328,28 @@ function crearGaleria(producto, medios, colorInicial, variantes) {
         const ruta = url.split(/[?#]/)[0].toLowerCase();
         const esVideo = /video/i.test(String(medio.tipo || '')) || /\.(mp4|webm)$/.test(ruta);
         const visual = crearElemento(esVideo ? 'video' : 'img', 'erp-media-visual', null);
-        visual.src = url;
 
         if (esVideo) {
+            visual.src = url;
             visual.controls = true;
             visual.preload = 'metadata';
             visual.playsInline = true;
-            visual.setAttribute('aria-label', medio.etiqueta || `Video de ${producto.nombre || 'la prenda'}`);
+            visual.setAttribute('aria-label', `Video de ${producto.nombre || 'la prenda'}`);
         } else {
+            visual.src = optimizarUrlImagen(url, esDetalle ? 1200 : 900);
             visual.alt = medio.etiqueta || `${producto.nombre || 'Prenda'}${colorActual ? ` en color ${colorActual}` : ''}`;
+            visual.loading = 'lazy';
+            visual.decoding = 'async';
             visual.addEventListener('error', () => {
                 marco.classList.add('sin-medio');
                 marco.replaceChildren(crearElemento('span', 'erp-media-vacio', 'Imagen no disponible'));
-                etiqueta.textContent = '';
             }, { once: true });
         }
 
-        marco.append(visual, etiqueta);
-        etiqueta.textContent = medio.etiqueta || '';
+        marco.append(visual);
         anterior.hidden = mediosActivos.length < 2;
         siguiente.hidden = mediosActivos.length < 2;
+        renderizarMiniaturas();
     }
 
     function seleccionarColor(color) {
@@ -317,10 +375,10 @@ function crearGaleria(producto, medios, colorInicial, variantes) {
         renderizarMedio();
     });
 
-    marco.append(etiqueta);
     galeria.append(marco, anterior, siguiente);
+    contenedor.append(galeria, miniaturas);
     seleccionarColor(colorInicial);
-    return { elemento: galeria, seleccionarColor };
+    return { elemento: contenedor, seleccionarColor };
 }
 
 function crearVistaProducto(producto, opciones) {
@@ -343,7 +401,7 @@ function crearVistaProducto(producto, opciones) {
     if (esDetalle) tarjeta.classList.add('erp-product-detalle');
     if (opciones && opciones.protagonista) tarjeta.classList.add('erp-product-protagonista');
 
-    const galeria = crearGaleria(producto, medios, colorActual, variantes);
+    const galeria = crearGaleria(producto, medios, colorActual, variantes, esDetalle);
     const selectorColores = crearElemento('div', 'erp-colores', null);
     const etiquetaColor = crearElemento('p', 'erp-color-actual', colorActual ? `Color: ${colorActual}` : 'Color no especificado');
     const datos = crearElemento('div', 'info-prenda erp-product-info', null);

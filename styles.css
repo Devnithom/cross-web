@@ -1445,14 +1445,18 @@ body {
 
 .erp-product-media {
     min-width: 0;
-    padding: 0.75rem;
+    padding: 0.5rem;
     background: #e6ecec;
+}
+
+.erp-galeria-contenedor {
+    min-width: 0;
 }
 
 .erp-galeria {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.35rem;
 }
 
 .erp-galeria-marco {
@@ -1463,7 +1467,7 @@ body {
     flex-direction: column;
     overflow: hidden;
     aspect-ratio: 4 / 3;
-    padding: 0.5rem;
+    padding: 0.35rem;
     background: #f4f5f6;
 }
 
@@ -1489,20 +1493,6 @@ body {
     text-align: center;
 }
 
-.erp-media-etiqueta {
-    flex: 0 0 auto;
-    margin-top: 0.35rem;
-    padding: 0.25rem 0.4rem;
-    color: #636b70;
-    font-size: 0.75rem;
-    pointer-events: none;
-    text-align: center;
-}
-
-.erp-media-etiqueta:empty {
-    display: none;
-}
-
 .erp-media-flecha {
     position: static;
     flex: 0 0 2rem;
@@ -1521,6 +1511,46 @@ body {
 .erp-media-flecha[hidden] { display: none; }
 .erp-media-anterior { order: -1; }
 .erp-media-siguiente { order: 1; }
+
+.erp-miniaturas {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 0.6rem 0.1rem 0.1rem;
+}
+
+.erp-miniaturas[hidden] {
+    display: none;
+}
+
+.erp-miniatura {
+    display: grid;
+    width: 4.5rem;
+    height: 4.5rem;
+    flex: 0 0 4.5rem;
+    place-items: center;
+    overflow: hidden;
+    padding: 0.2rem;
+    border: 1px solid #cbd1d1;
+    background: #f4f5f6;
+    cursor: pointer;
+}
+
+.erp-miniatura.activa {
+    border: 2px solid #636b70;
+}
+
+.erp-miniatura img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.erp-miniatura-video {
+    color: #636b70;
+    font: 600 0.7rem 'Inter', sans-serif;
+}
 
 .erp-colores {
     display: flex;
