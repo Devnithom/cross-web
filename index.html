@@ -4,15 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CROSS | Catálogo Oficial</title>
-    <link rel="stylesheet" href="styles.css?v=3.2">
-    <!-- SDK de Contentful para conexión a la Base de Datos -->
-    <script src="https://cdn.jsdelivr.net/npm/contentful@latest/dist/contentful.browser.min.js"></script>
+    <link rel="stylesheet" href="styles.css?v=6.0">
 </head>
 <body>
     <!-- ENCABEZADO (Navegación Superior) -->
     <header class="header-principal">
         <a href="index.html" class="logo-container" style="text-decoration: none;">
-            <img src="logo-cross.png" alt="Logo CROSS" class="logo-img" onerror="this.style.display='none'"> 
+            <!-- <img src="img/logo-cross.png" alt="Logo CROSS" class="logo-img"> -->
             <h1 class="logo-texto">CROSS</h1>
         </a>
         
@@ -25,17 +23,48 @@
                 <li><a href="index.html?categoria=poleras">Poleras</a></li>
                 <li><a href="index.html?categoria=casacas">Casacas</a></li>
                 <li><a href="index.html?categoria=zipper">Zipper</a></li>
-                <li><a href="index.html?categoria=buzos">Buzos</a></li>
+                <li><a href="index.html?categoria=shorts">Shorts</a></li>
                 <li><a href="index.html?categoria=polos">Polos</a></li>
             </ul>
         </nav>
 
     </header>
 
-    <!-- BANNER PROMOCIONAL -->
-    <!-- Agregamos el id="banner-promos" -->
-    <section class="hero-banner-full" id="banner-promos">
-        <img src="img/banner-cross.jpg" alt="Nueva Colección CROSS" class="banner-img">
+    <!-- CARRUSEL HERO -->
+    <section class="hero-banner-full" id="banner-promos" aria-label="Novedades CROSS">
+        <div class="hero-carrusel" id="hero-carrusel">
+            <div class="hero-slides" aria-live="polite">
+                <article class="hero-slide activo" aria-hidden="false">
+                    <div class="hero-copy">
+                        <p class="hero-eyebrow">CROSS · NUEVA COLECCIÓN</p>
+                        <h2>Diseño esencial.<br>Hecho para durar.</h2>
+                        <p class="hero-descripcion">Prendas de líneas limpias y carácter propio. Descubre la colección CROSS.</p>
+                        <a class="btn-cta-principal" href="#carrusel-categorias-sec">Explorar colección</a>
+                    </div>
+                    <div class="hero-visual">
+                        <img src="img/banner-cross.jpg" alt="Prenda de la nueva colección CROSS">
+                    </div>
+                </article>
+                <article class="hero-slide hero-slide-proximamente" aria-hidden="true">
+                    <div class="hero-copy">
+                        <p class="hero-eyebrow">CROSS · PRÓXIMAMENTE</p>
+                        <h2>Nuevas piezas.<br>La misma esencia.</h2>
+                        <p class="hero-descripcion">Estamos preparando próximos lanzamientos. Explora mientras tanto nuestra colección actual.</p>
+                        <a class="btn-cta-principal" href="#carrusel-categorias-sec">Ver colección</a>
+                    </div>
+                    <div class="hero-visual hero-visual-placeholder" aria-hidden="true">
+                        <span>CROSS</span>
+                        <p>PRÓXIMAMENTE</p>
+                    </div>
+                </article>
+            </div>
+            <button class="hero-flecha hero-anterior" type="button" aria-label="Ver diapositiva anterior">←</button>
+            <button class="hero-flecha hero-siguiente" type="button" aria-label="Ver siguiente diapositiva">→</button>
+            <div class="hero-indicadores" aria-label="Seleccionar diapositiva">
+                <button class="hero-dot activo" type="button" aria-label="Diapositiva 1" aria-current="true"></button>
+                <button class="hero-dot" type="button" aria-label="Diapositiva 2" aria-current="false"></button>
+            </div>
+        </div>
     </section>
 
     <!-- SECCIÓN EXPLORA CATEGORÍAS (CARRUSEL) -->
@@ -49,7 +78,7 @@
              <a href="index.html?categoria=zipper" class="cat-card">
                 <img src="img/cat-zipper.jpg" alt="Poleras Zipper">
                 <span class="btn-cta-catalogo">Ver catálogo</span>
-                <h3>ZIPPERR LUXURY</h3>
+                <h3>ZIPPER LUXURY</h3>
             </a>
             <a href="index.html?categoria=poleras" class="cat-card">
                 <img src="img/cat-poleras.jpg" alt="Poleras Regular">
@@ -61,10 +90,15 @@
                 <span class="btn-cta-catalogo">Ver catálogo</span>
                 <h3>CASACAS PERFORMANCE</h3>
             </a>
-            <a href="index.html?categoria=buzos" class="cat-card">
-                <img src="img/cat-buzos.jpg" alt="Buzos">
+            <a href="index.html?categoria=shorts" class="cat-card">
+                <img src="img/cat-casacas.jpg" alt="Shorts" onerror="this.onerror=null; this.style.display='none'; this.parentElement.classList.add('sin-imagen');">
                 <span class="btn-cta-catalogo">Ver catálogo</span>
-                <h3>BUZOS</h3>
+                <h3>SHORTS</h3>
+            </a>
+            <a href="index.html?categoria=polos" class="cat-card">
+                <img src="img/cat-poleras.jpg" alt="Polos">
+                <span class="btn-cta-catalogo">Ver catálogo</span>
+                <h3>POLOS</h3>
             </a>
         </div>
     </section>
@@ -121,8 +155,30 @@
         </div>
     </footer>
 
-    <!-- Scripts de Contentful y tu lógica de negocio (INTACTOS) -->
-    <script src="https://cdn.jsdelivr.net/npm/contentful@latest/dist/contentful.browser.min.js"></script>
+    <!-- Carrusel del hero y catálogo del ERP -->
+    <script>
+        const heroCarrusel = document.getElementById('hero-carrusel');
+        if (heroCarrusel) {
+            const slides = Array.from(heroCarrusel.querySelectorAll('.hero-slide'));
+            const indicadores = Array.from(heroCarrusel.querySelectorAll('.hero-dot'));
+            let diapositivaActual = 0;
+
+            function mostrarDiapositiva(indice) {
+                diapositivaActual = (indice + slides.length) % slides.length;
+                slides.forEach((slide, i) => {
+                    const activa = i === diapositivaActual;
+                    slide.classList.toggle('activo', activa);
+                    slide.setAttribute('aria-hidden', String(!activa));
+                    indicadores[i].classList.toggle('activo', activa);
+                    indicadores[i].setAttribute('aria-current', String(activa));
+                });
+            }
+
+            heroCarrusel.querySelector('.hero-anterior').addEventListener('click', () => mostrarDiapositiva(diapositivaActual - 1));
+            heroCarrusel.querySelector('.hero-siguiente').addEventListener('click', () => mostrarDiapositiva(diapositivaActual + 1));
+            indicadores.forEach((indicador, i) => indicador.addEventListener('click', () => mostrarDiapositiva(i)));
+        }
+    </script>
     <script src="app.js"></script>
 
     <!-- Botón Flotante Global -->
